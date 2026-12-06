@@ -23,8 +23,8 @@
 - [x] Configure `.env`
 - [x] Configure `.gitignore`
 - [ ] Create and maintain `requirements.txt`
-- [ ] Configure GitButler
-- [ ] Establish a consistent commit convention
+- [x] Configure GitButler
+- [x] Establish a consistent commit convention
 - [ ] Set up automated code formatting with Ruff
 - [ ] Set up automated testing with pytest
 
