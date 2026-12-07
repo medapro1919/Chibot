@@ -85,7 +85,7 @@ class General(commands.Cog):
     #show bot info
     @app_commands.command(name="botinfo", description="View the info on this bot")
     async def botinfo(self, interaction : discord.Interaction):
-        bot_info = {"username": self.bot.user.name, "creationdate": self.user.created_at}
+        bot_info = {"username": self.bot.user.name, "creationdate": self.bot.user.created_at.strftime("%d-%m-%Y %H:%M:%S UTC")}
         
         embed = discord.Embed(title=f"Info about {self.bot.user.name}", description=f"Here is the info for {self.bot.user.name}, aka this bot", color=discord.Color.blurple())
 
@@ -113,6 +113,24 @@ class General(commands.Cog):
         embed.add_field(name="No. of Users", value=role_info["usernumbers"], inline=True)
 
         await interaction.response.send_message(embed=embed)
+
+    #shows info for the specified channel
+    @app_commands.command(name="channelinfo", description="Shows information for the specified channel")
+    async def channelinfo(self, interaction : discord.Interaction, channel: discord.abc.GuildChannel = None):
+        
+        if channel is None:
+            channel = interaction.channel
+        
+        channel_info = {
+            "channelname": channel.name, 
+            "channeltype": channel.type,
+            "slowmode": channel.slowmode_delay,
+            "userlimit": channel.user_limit
+        }
+
+        embed = discord.Embed(title=f"Info about {channel.name}", description=f"Here is the info for {channel.name}")
+
+        
 
 async def setup(bot):
     await bot.add_cog(General(bot))
