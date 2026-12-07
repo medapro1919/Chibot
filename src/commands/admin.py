@@ -10,6 +10,7 @@ class Admin(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    #delete x no of emails in the last x minutes for x user (all optional)
     @app_commands.command(name="purge", description="Delete all messages in the last x minutes or delete the last x messages")
     @app_commands.checks.has_permissions(manage_messages=True)
     async def purge(self, interaction: discord.Interaction, member: discord.Member = None, amount: int = None, minutes: int = None):

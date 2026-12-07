@@ -7,11 +7,13 @@ class General(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
 
+    #check bot latency in ms
     @app_commands.command(name="ping", description="Check if the bot is online")
     async def ping(self, interaction: discord.Interaction):
         latency = round(self.bot.latency * 1000)
         await interaction.response.send_message(f"Latency is: {latency} ms")
 
+    #show all commands
     @app_commands.command(name="help", description="Show all available commands")
     async def help_command(self, interaction: discord.Interaction):
         commands_list = self.bot.tree.get_commands()
@@ -23,12 +25,13 @@ class General(commands.Cog):
 
         await interaction.response.send_message(embed=embed)
 
+    #show info for specified user
     @app_commands.command(name="userinfo", description="Info about the specified user")
     async def userinfo(self, interaction: discord.Interaction, member: discord.Member = None):
         if member is None:
             member = interaction.user
 
-        embed = discord.Embed(title="User Information", description=f"Here is the information on {member.mention}", color=discord.Color.blurple())
+        embed = discord.Embed(title=f"Information about {member.display_name}", description=f"Here is the information on {member.mention}", color=discord.Color.blurple())
 
         user_info = {
             "username": member.name,
@@ -45,6 +48,25 @@ class General(commands.Cog):
         embed.add_field(name="User ID", value=user_info["userid"], inline=True)
 
         await interaction.response.send_message(content=member.mention, embed=embed)
+
+    @app_commands.command(name="serverinfo", description="Info about current server")
+    async def serverinfo(self, interaction: discord.Interaction):
+        guild = interaction.guild
+        embed = discord.Embed(title=f"Information about {guild.name}", description=f"Here is the information on {guild.name}", color=discord.Color.blurple())
+
+        server_info = {
+            "servername": guild.name,
+            "serverowner": guild.owner, 
+            "membercount": guild.member_count,
+            "creationdate": guild.created_at.strftime("%d-%m-%Y %H:%M:%S UTC")
+        }
+        
+        embed.add_field(name="Server Name", value=server_info["servername"], inline=True)
+        embed.add_field(name="Server Owner", value=server_info["serverinfo"], inline=True)
+        embed.add_field(name="Member Count", value=server_info["membercount"], inline=True)
+        embed.add_field(name="Server Creation Date", value=server_info["creationdate"], inline=True)
+
+        await interaction.response.send_message(embed=embed)
 
 
 async def setup(bot):
