@@ -4,6 +4,7 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from dotenv import load_dotenv
+from datetime import datetime, timedelta, timezone
 
 # Configuration
 load_dotenv()
@@ -22,6 +23,9 @@ class Chibot(commands.Bot):
 
 
 bot = Chibot()
+no_permissions = "You do not have permission to do that right now."
+
+
 
 
 # Events
@@ -44,25 +48,55 @@ async def help_command(interaction: discord.Interaction):
 
 
 @bot.tree.command(name="userinfo", description="Info about the specified user")
-async def userinfo(interaction: discord.Interaction, member: discord.Member):
+async def userinfo(interaction: discord.Interaction, member: discord.Member = None):
 
-    embed = discord.Embed(title="User Information", description=f"Here is the information on {member.display_name}", color=discord.Color.blurple())
+    if member is None:
+        member = interaction.user
+
+    embed = discord.Embed(title="User Information", description=f"Here is the information on {member.mention}", color=discord.Color.blurple())
 
     user_info = {
         "username": member.name,
         "displayname": member.display_name,
-        "accountcreated": member.created_at,
-        "serverjoined": member.joined_at,
+        "accountcreated": member.created_at.strftime("%d-%m-%Y %H:%M:%S UTC"),
+        "serverjoined": member.joined_at.strftime("%d-%m-%Y %H:%M:%S UTC"),
         "userid": member.id
     }
 
     embed.add_field(name="Username", value=user_info["username"], inline=True)
-    embed.add_field(name="Displayname", value=user_info["displayname"], inline=True)
+    embed.add_field(name="Display name", value=user_info["displayname"], inline=True)
     embed.add_field(name="Account Created", value=user_info["accountcreated"], inline=True)
     embed.add_field(name="Date Joined", value=user_info["serverjoined"], inline=True)
-    embed.add_field(name="UserID", value=user_info["userid"], inline=True)
+    embed.add_field(name="User ID", value=user_info["userid"], inline=True)
 
-    await interaction.response.send_message(embed=embed)
+    await interaction.response.send_message(content=member.mention, embed=embed)
+
+@bot.tree.command(name="purge", description="Delete all messages in the last x minutes or delete the last x messages")
+@app_commands.checks.has_permissions(manage_messages=True)
+async def purge(interaction: discord.Interaction, member : discord.Member = None, amount : int = None, minutes: int = None):
+
+    await interaction.response.defer(ephemeral=True)
+    now = datetime.now(timezone.utc)
+
+    if (minutes is not None and minutes < 1) or (amount is not None and amount < 1):
+        await interaction.followup.send("Not a valid number. Try again.", ephemeral=True)
+        return
+
+    purge_options = {"limit": amount, "bulk" : True}
+    if minutes is not None:
+        purge_options["after"] = now - timedelta(minutes=minutes)
+    if member is not None:
+        def check_user(message):
+            return message.author.id == member.id
+        purge_options["check"] = check_user
+
+    try:
+        deleted = await interaction.channel.purge(**purge_options)
+        await interaction.followup.send(f"Deleted {len(deleted)} messages.", ephemeral=True)
+        
+    except discord.Forbidden:
+        await interaction.followup.send(f"{no_permissions}", ephemeral=True)
+
 
 
 
