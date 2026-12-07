@@ -83,7 +83,7 @@ class General(commands.Cog):
         await interaction.response.send_message(embed=embed)
 
     #show bot info
-    @app_commands.commad(name="botinfo", description="View the info on this bot")
+    @app_commands.command(name="botinfo", description="View the info on this bot")
     async def botinfo(self, interaction : discord.Interaction):
         bot_info = {"username": self.bot.user.name, "creationdate": self.user.created_at}
         
@@ -91,6 +91,26 @@ class General(commands.Cog):
 
         embed.add_field(name="Name", value=bot_info["username"], inline=True)
         embed.add_field(name="Creation Date", value=bot_info["creationdate"], inline=True)
+
+        await interaction.response.send_message(embed=embed)
+
+    #show info for specified role
+    @app_commands.command(name="roleinfo", description="Info about the specified role")
+    async def roleinfo(self, interaction : discord.Interaction, role : discord.Role):
+        role_info = {
+            "rolename": role.name, 
+            "rolecolour": str(role.colour), 
+            "roleID": role.id,
+            "mentionable": role.mentionable,
+            "usernumbers": len(role.members)
+            }
+        embed = discord.Embed(title=f"Info about {role.name}", description=f"Here is the info for {role.name}", color=discord.Color.blurple())
+
+        embed.add_field(name="Name", value=role_info["rolename"], inline=True)
+        embed.add_field(name="Colour", value=role_info["rolecolour"], inline=True)
+        embed.add_field(name="Role ID", value=role_info["roleID"], inline=True)
+        embed.add_field(name="Mentionable?", value=role_info["mentionable"], inline=True)
+        embed.add_field(name="No. of Users", value=role_info["usernumbers"], inline=True)
 
         await interaction.response.send_message(embed=embed)
 
