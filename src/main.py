@@ -16,7 +16,7 @@ intents.message_content = True
 # Bot setup
 class Chibot(commands.Bot):
     def __init__(self):
-        super().__init__(command_prefix=None, intents=intents)
+        super().__init__(command_prefix="!", intents=intents)
 
     async def setup_hook(self):
         await self.load_extension("src.commands.general")

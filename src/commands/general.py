@@ -49,6 +49,7 @@ class General(commands.Cog):
 
         await interaction.response.send_message(content=member.mention, embed=embed)
 
+    #show info for the current server
     @app_commands.command(name="serverinfo", description="Info about current server")
     async def serverinfo(self, interaction: discord.Interaction):
         guild = interaction.guild
@@ -62,12 +63,36 @@ class General(commands.Cog):
         }
         
         embed.add_field(name="Server Name", value=server_info["servername"], inline=True)
-        embed.add_field(name="Server Owner", value=server_info["serverinfo"], inline=True)
+        embed.add_field(name="Server Owner", value=server_info["serverowner"], inline=True)
         embed.add_field(name="Member Count", value=server_info["membercount"], inline=True)
         embed.add_field(name="Server Creation Date", value=server_info["creationdate"], inline=True)
 
         await interaction.response.send_message(embed=embed)
 
+    #show specified users pfp
+    @app_commands.command(name="viewpfp", description="View a specified user's profile picture")
+    async def viewpfp(self, interaction : discord.Interaction, member : discord.Member = None):
+        if member is None:
+            member = interaction.user
+        
+        user_info = {"pfp": member.display_avatar.url, "displayname": member.display_name}
+
+        embed = discord.Embed(title=f"{member.display_name}", color=discord.Color.blurple())
+        embed.set_image(url=user_info["pfp"])
+
+        await interaction.response.send_message(embed=embed)
+
+    #show bot info
+    @app_commands.commad(name="botinfo", description="View the info on this bot")
+    async def botinfo(self, interaction : discord.Interaction):
+        bot_info = {"username": self.bot.user.name, "creationdate": self.user.created_at}
+        
+        embed = discord.Embed(title=f"Info about {self.bot.user.name}", description=f"Here is the info for {self.bot.user.name}, aka this bot", color=discord.Color.blurple())
+
+        embed.add_field(name="Name", value=bot_info["username"], inline=True)
+        embed.add_field(name="Creation Date", value=bot_info["creationdate"], inline=True)
+
+        await interaction.response.send_message(embed=embed)
 
 async def setup(bot):
     await bot.add_cog(General(bot))
