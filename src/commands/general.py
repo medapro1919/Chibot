@@ -16,35 +16,19 @@ class General(commands.Cog):
     async def help_command(self, interaction: discord.Interaction):
         commands_list = self.bot.tree.get_commands()
 
-        embed = discord.Embed(
-            title="Chibot Commands",
-            description="Here are all available commands:",
-            color=discord.Color.blurple()
-        )
+        embed = discord.Embed(title="Chibot Commands", description="Here are all available commands:", color=discord.Color.blurple())
 
         for command in commands_list:
-            embed.add_field(
-                name=f"/{command.name}",
-                value=command.description,
-                inline=False
-            )
+            embed.add_field(name=f"/{command.name}", value=command.description, inline=False)
 
         await interaction.response.send_message(embed=embed)
 
     @app_commands.command(name="userinfo", description="Info about the specified user")
-    async def userinfo(
-        self,
-        interaction: discord.Interaction,
-        member: discord.Member = None
-    ):
+    async def userinfo(self, interaction: discord.Interaction, member: discord.Member = None):
         if member is None:
             member = interaction.user
 
-        embed = discord.Embed(
-            title="User Information",
-            description=f"Here is the information on {member.mention}",
-            color=discord.Color.blurple()
-        )
+        embed = discord.Embed(title="User Information", description=f"Here is the information on {member.mention}", color=discord.Color.blurple())
 
         user_info = {
             "username": member.name,
@@ -60,10 +44,7 @@ class General(commands.Cog):
         embed.add_field(name="Date Joined", value=user_info["serverjoined"], inline=True)
         embed.add_field(name="User ID", value=user_info["userid"], inline=True)
 
-        await interaction.response.send_message(
-            content=member.mention,
-            embed=embed
-        )
+        await interaction.response.send_message(content=member.mention, embed=embed)
 
 
 async def setup(bot):
