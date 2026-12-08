@@ -12,6 +12,7 @@ class Admin(commands.Cog):
 
     #delete x no of messages in the last x minutes for x user (all optional)
     @app_commands.command(name="purge", description="Delete all messages in the last x minutes or delete the last x messages")
+    @app_commands.default_permissions(manage_messages=True)
     @app_commands.checks.has_permissions(manage_messages=True)
     async def purge(self, interaction: discord.Interaction, member: discord.Member = None, amount: int = None, minutes: int = None):
         
@@ -34,21 +35,33 @@ class Admin(commands.Cog):
 
         try:
             deleted = await interaction.channel.purge(**purge_options)
-            await interaction.followup.send(f"Deleted {len(deleted)} messages.", ephemeral=True)
+            await interaction.followup.send(f"{interaction.user.mention} deleted {len(deleted)} messages.", ephemeral=True)
 
         except discord.Forbidden:
             await interaction.followup.send(no_permissions, ephemeral=True)
 
-    #kick specified user for reason and log it
+    #kick specified user for reason
     @app_commands.command(name="kick", description="Kick specified user from the server")
     @app_commands.default_permissions(kick_members=True)
     @app_commands.checks.has_permissions(kick_members=True)
     async def kick(self, interaction: discord.Interaction, member: discord.Member, reason: str = "No reason provided"):
         try:
             await member.kick(reason=reason)
-            await interaction.response.send_message(f"{interaction.user.mention} Successfully kicked {member.mention}.\nReason: {reason}")
+            await interaction.response.send_message(f"{interaction.user.mention} successfully kicked {member.mention}.\nReason: {reason}")
         except discord.Forbidden:
             await interaction.response.send_message(no_permissions, ephemeral=True)
+    
+    #ban specified user for reason
+    @app_commands.command(name="ban", description="Ban specified user from the server")
+    @app_commands.default_permissions(ban_members=True)
+    @app_commands.checks.has_permissions(ban_members=True)
+    async def ban(self, interaction: discord.Interaction, member: discord.Member, reason: str = "No reason provided"):
+        try:
+            await member.ban(reason=reason)
+            await interaction.response.send_message(f"{interaction.user.mention} sucessfully banned {member.mention}.\nReason: {reason}")
+        except discord.Forbidden:
+            await interaction.response.send_message(no_permissions, ephemeral=True)
+
     
     #handles missing permissions for the user
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
