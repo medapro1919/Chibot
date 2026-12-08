@@ -175,7 +175,7 @@ class General(commands.Cog):
         await interaction.response.send_message(embed=embed)
 
     # creates a poll
-    @app_commands.rename(option1="Answer 1", option2="Answer 2", option3="Answer 3", option4="Answer 4")
+    @app_commands.rename(option1="answer-1", option2="answer-2", option3="answer-3", option4="answer-4")
     @app_commands.command(name="poll", description="Create a poll")
     async def poll(self, interaction: discord.Interaction, question: str, minutes: int, option1: str, option2: str, option3: str = None, option4: str = None):
         reactions = [
@@ -204,11 +204,17 @@ class General(commands.Cog):
 
         await asyncio.sleep(minutes * 60)
 
-        reactionnumbers = [reaction.count - 1 for reaction in message.reactions]
+        message = await message.channel.fetch_message(message.id)
 
-        results = list(zip(options, reactionnumbers))
+        reactionnumbers = {str(reaction.emoji): reaction.count - 1 for reaction in message.reactions}
+
+        results = [(option, reactionnumbers.get(reaction, 0)) for option, reaction in zip(options, poll_options)]
 
         ranked_reactions = sorted(results, key=lambda result: result[1], reverse=True)
+
+        if not ranked_reactions:
+            await message.channel.send("No results were recorded.")
+            return
 
         highest_votes = ranked_reactions[0][1]
         winners = [option for option, votes in ranked_reactions if votes == highest_votes]
@@ -221,7 +227,8 @@ class General(commands.Cog):
         result_text += "\n\n**Final results:**\n"
         result_text += "\n".join(f"{i}. {option} — {votes} votes" for i, (option, votes) in enumerate(ranked_reactions, start=1))
 
-        await interaction.followup.send(result_text)
+        await message.channel.send(result_text)
 
+    
 async def setup(bot):
     await bot.add_cog(General(bot))
