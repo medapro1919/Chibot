@@ -1,6 +1,7 @@
 import discord
 from discord import app_commands
 from discord.ext import commands
+import asyncio
 
 
 class General(commands.Cog):
@@ -121,16 +122,106 @@ class General(commands.Cog):
         if channel is None:
             channel = interaction.channel
         
-        channel_info = {
-            "channelname": channel.name, 
-            "channeltype": channel.type,
-            "slowmode": channel.slowmode_delay,
-            "userlimit": channel.user_limit
-        }
+        channel_info = {"channelname": channel.name, "channeltype": channel.type}
 
         embed = discord.Embed(title=f"Info about {channel.name}", description=f"Here is the info for {channel.name}")
 
-        
+        embed.add_field(name="Name", value=channel_info["channelname"], inline=True)
+        embed.add_field(name="Type", value=channel_info["channeltype"], inline=True)
+
+        if channel.type == discord.ChannelType.text:
+            channel_info["slowmode"] = channel.slowmode_delay
+            embed.add_field(name="Slowmode", value=channel_info["slowmode"], inline=True)
+
+        if channel.type == discord.ChannelType.voice:
+            channel_info["userlimit"] = channel.user_limit
+            if channel.user_limit == 0:
+                channel_info["userlimit"] = "Unlimited"
+            embed.add_field(name="User Limit", value=channel_info["userlimit"], inline=True)
+
+        await interaction.response.send_message(embed=embed)
+
+    #shows info for specified emoji
+    @app_commands.command(name="emojiinfo", description="Shows information for the specified emoji")
+    async def emojiinfo(self, interaction: discord.Interaction, emoji: str):
+
+        partial_emoji = discord.PartialEmoji.from_str(emoji)
+
+        if partial_emoji.id is None:
+            await interaction.response.send_message("Please provide a custom server emoji.", ephemeral=True)
+            return
+
+        emoji_obj = interaction.guild.get_emoji(partial_emoji.id)
+
+        if emoji_obj is None:
+            await interaction.response.send_message("Couldn't find that emoji in this server.", ephemeral=True)
+            return
+
+        emoji_info = {
+            "emojiname": emoji_obj.name,
+            "emojiID": emoji_obj.id,
+            "emojiurl": emoji_obj.url,
+            "emojicreator": emoji_obj.user.name if emoji_obj.user else "Unknown"
+        }
+
+        embed = discord.Embed(title=f"Info about {emoji_obj.name}", color=discord.Color.blurple())
+
+        embed.add_field(name="Name", value=emoji_info["emojiname"], inline=True)
+        embed.add_field(name="ID", value=emoji_info["emojiID"], inline=True)
+        embed.add_field(name="URL", value=emoji_info["emojiurl"], inline=True)
+        embed.add_field(name="Creator", value=emoji_info["emojicreator"], inline=True)
+        embed.set_image(url=emoji_obj.url)
+
+        await interaction.response.send_message(embed=embed)
+
+    # creates a poll
+    @app_commands.rename(option1="Answer 1", option2="Answer 2", option3="Answer 3", option4="Answer 4")
+    @app_commands.command(name="poll", description="Create a poll")
+    async def poll(self, interaction: discord.Interaction, question: str, minutes: int, option1: str, option2: str, option3: str = None, option4: str = None):
+        reactions = [
+            "\U00000031\U0000FE0F\U000020E3",
+            "\U00000032\U0000FE0F\U000020E3",
+            "\U00000033\U0000FE0F\U000020E3",
+            "\U00000034\U0000FE0F\U000020E3"
+        ]
+
+        options = [option1, option2, option3, option4]
+        options = [option for option in options if option is not None]
+
+        if minutes < 1:
+            await interaction.response.send_message("Minutes needs to be 1 or greater. Try again.", ephemeral=True)
+            return
+
+        poll_options = reactions[:len(options)]
+
+        poll_text = f"{question}\n\nReact:\n" + "\n".join(f"{reaction} for {option}" for reaction, option in zip(poll_options, options))
+
+        await interaction.response.send_message(poll_text)
+        message = await interaction.original_response()
+
+        for reaction in poll_options:
+            await message.add_reaction(reaction)
+
+        await asyncio.sleep(minutes * 60)
+
+        reactionnumbers = [reaction.count - 1 for reaction in message.reactions]
+
+        results = list(zip(options, reactionnumbers))
+
+        ranked_reactions = sorted(results, key=lambda result: result[1], reverse=True)
+
+        highest_votes = ranked_reactions[0][1]
+        winners = [option for option, votes in ranked_reactions if votes == highest_votes]
+
+        if len(winners) > 1:
+            result_text = f"It's a tie! {', '.join(winners)}"
+        else:
+            result_text = f"Winner: {winners[0]}"
+
+        result_text += "\n\n**Final results:**\n"
+        result_text += "\n".join(f"{i}. {option} — {votes} votes" for i, (option, votes) in enumerate(ranked_reactions, start=1))
+
+        await interaction.followup.send(result_text)
 
 async def setup(bot):
     await bot.add_cog(General(bot))
