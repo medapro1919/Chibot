@@ -17,9 +17,28 @@ class General(commands.Cog):
     #show all commands
     @app_commands.command(name="help", description="Show all available commands")
     async def help_command(self, interaction: discord.Interaction):
-        commands_list = self.bot.tree.get_commands()
+        commands_list = sorted(
+        [
+            command for command in self.bot.tree.get_commands()
+            if (
+                command.default_permissions is None
+                or interaction.user.id == interaction.guild.owner_id
+                or interaction.user.guild_permissions.administrator
+                or interaction.user.guild_permissions.is_superset(command.default_permissions)
+            )   
+        ],
+        key=lambda command: command.name
+)
 
         embed = discord.Embed(title="Chibot Commands", description="Here are all available commands:", color=discord.Color.blurple())
+        print("Owner ID:", interaction.guild.owner_id)
+        print("User ID:", interaction.user.id)
+        print("Is owner:", interaction.user.id == interaction.guild.owner_id)
+        print("Permissions:", interaction.user.guild_permissions)
+        print("Command permissions:", [
+        (command.name, command.default_permissions)
+        for command in self.bot.tree.get_commands()
+        ])
 
         for command in commands_list:
             embed.add_field(name=f"/{command.name}", value=command.description, inline=False)
@@ -229,6 +248,6 @@ class General(commands.Cog):
 
         await message.channel.send(result_text)
 
-    
+
 async def setup(bot):
     await bot.add_cog(General(bot))

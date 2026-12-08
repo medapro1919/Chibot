@@ -39,6 +39,22 @@ class Admin(commands.Cog):
         except discord.Forbidden:
             await interaction.followup.send(no_permissions, ephemeral=True)
 
+    #kick specified user for reason and log it
+    @app_commands.command(name="kick", description="Kick specified user from the server")
+    @app_commands.default_permissions(kick_members=True)
+    @app_commands.checks.has_permissions(kick_members=True)
+    async def kick(self, interaction: discord.Interaction, member: discord.Member, reason: str = "No reason provided"):
+        try:
+            await member.kick(reason=reason)
+            await interaction.response.send_message(f"{interaction.user.mention} Successfully kicked {member.mention}.\nReason: {reason}")
+        except discord.Forbidden:
+            await interaction.response.send_message(no_permissions, ephemeral=True)
+    
+    #handles missing permissions for the user
+    async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
+        if isinstance(error, app_commands.MissingPermissions):
+            await interaction.response.send_message("You don't have the required permissions to use this command.", ephemeral=True)
+
 
 async def setup(bot):
     await bot.add_cog(Admin(bot))
