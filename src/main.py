@@ -25,9 +25,21 @@ class Chibot(commands.Bot):
 
         await self.tree.sync()
 
-
 bot = Chibot()
+#prompt owner to run /setup command
+@bot.event
+async def on_guild_join(guild: discord.Guild):
+    owner = guild.owner
 
+    if owner:
+        try:
+            await owner.send(
+                f"Thanks for adding Chibot to **{guild.name}**!\n\n"
+                "To get started, run `/setup` in your server "
+                "to configure your admin log channel."
+            )
+        except discord.Forbidden:
+            print(f"Couldn't DM the owner of {guild.name}.")
 
 # Events
 @bot.event

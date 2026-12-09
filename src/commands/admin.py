@@ -2,6 +2,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from datetime import datetime, timedelta, timezone
+# pyrefly: ignore[missing-import]
+from src.config import set_log_channel
 
 
 no_permissions = "You do not have permission to do that right now."
@@ -9,6 +11,22 @@ no_permissions = "You do not have permission to do that right now."
 class Admin(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
+    
+    #choose the channel for logging
+    @app_commands.command(name="setup", description="Configure Chibot for this server")
+    @app_commands.default_permissions(administrator=True)
+    @app_commands.checks.has_permissions(administrator=True)
+    async def setup(self, interaction: discord.Interaction, channel: discord.TextChannel):
+
+        permissions = channel.permissions_for(interaction.guild.me)
+
+        if not permissions.view_channel or not permissions.send_messages:
+            await interaction.response.send_message("I need permission to view and send messages in that channel.", ephemeral=True)
+            return
+
+        set_log_channel(interaction.guild.id, channel.id)
+
+        await interaction.response.send_message(f"Successfully configured {channel.mention} as the admin log channel!", ephemeral=True)
 
     #delete x no of messages in the last x minutes for x user (all optional)
     @app_commands.command(name="purge", description="Delete all messages in the last x minutes or delete the last x messages")
