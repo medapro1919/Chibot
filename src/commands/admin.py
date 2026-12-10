@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from src.config import set_log_channel
 # pyrefly: ignore[missing-import]
 from src.mod_logging import log_moderation
+from src.config import add_warning
 
 
 no_permissions = "You do not have permission to do that right now."
@@ -65,7 +66,7 @@ class Admin(commands.Cog):
     @app_commands.command(name="kick", description="Kick specified user from the server")
     @app_commands.default_permissions(kick_members=True)
     @app_commands.checks.has_permissions(kick_members=True)
-    async def kick(self, interaction: discord.Interaction, member: discord.Member, reason: str = "No reason provided"):
+    async def kick(self, interaction: discord.Interaction, member: discord.Member, reason: str):
         try:
             await member.kick(reason=reason)
             await log_moderation(guild=interaction.guild, action="Kick", moderator=interaction.user, target=member, reason=reason)
@@ -77,7 +78,7 @@ class Admin(commands.Cog):
     @app_commands.command(name="ban", description="Ban specified user from the server")
     @app_commands.default_permissions(ban_members=True)
     @app_commands.checks.has_permissions(ban_members=True)
-    async def ban(self, interaction: discord.Interaction, member: discord.Member, reason: str = "No reason provided"):
+    async def ban(self, interaction: discord.Interaction, member: discord.Member, reason: str):
         try:
             await member.ban(reason=reason)
             await log_moderation(guild=interaction.guild, action="Ban", moderator=interaction.user, target=member, reason=reason)
@@ -85,21 +86,30 @@ class Admin(commands.Cog):
         except discord.Forbidden:
             await interaction.response.send_message(no_permissions, ephemeral=True)
 
-    
     #unban specified user for reason
     @app_commands.command(name="unban", description="Uban specified user from the server")
     @app_commands.default_permissions(ban_members=True)
     @app_commands.checks.has_permissions(ban_members=True)
-    async def unban(self, interaction: discord.Interaction, user_id: str, reason: str = "No reason provided"):
+    async def unban(self, interaction: discord.Interaction, user_id: str, reason: str):
         try:
             user = await interaction.guild.fetch_ban(discord.Object(id=int(user_id)))
             await interaction.guild.unban(user.user, reason=f"Unbanned by {interaction.user}")
             await interaction.response.send_message(f"Successfully unbanned {user.user.mention}!", ephemeral=True)
-            await log_moderation(guild=interaction.guild, action="Unban", moderator=interaction.user, target=user.user, reason="User unbanned")
+            await log_moderation(guild=interaction.guild, action="Unban", moderator=interaction.user, target=user.user, reason=reason)
         except discord.NotFound:
             await interaction.response.send_message("That user isn't banned from this server.", ephemeral=True)
         return
 
+    #warn specified user for reason
+    @app_commands.command(name="warn", description="Warn specified user for reason")
+    @app_commands.default_permissions(moderate_members=True)
+    @app_commands.checks.has_permissions(moderate_members=True)
+    async def warn(self, interaction: discord.Interaction, member: discord.Member, reason: str):
+        warning_id = add_warning(guild_id=interaction.guild.id, user_id=member.id, moderator_id=interaction.user.id, reason=reason)
+        
+        await log_moderation(guild=interaction.guild, action="Warn", moderator=interaction.user, target=member, reason=reason)
+
+        await interaction.response.send_message(f"Successfully warned {member.mention}.\n Reason: {reason}.\n Warning ID: {warning_id}", ephemeral=True)
 
     #handles missing permissions for the user
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
