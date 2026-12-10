@@ -92,3 +92,10 @@ def remove_warning(guild_id: int, warning_id: int):
     connection.commit()
 
     return cursor.rowcount > 0
+
+#reset the database
+def reset_database():
+    cursor.execute("DELETE FROM guild_config")
+    cursor.execute("DELETE FROM warnings")
+
+    connection.commit()

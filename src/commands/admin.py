@@ -6,10 +6,17 @@ from datetime import datetime, timedelta, timezone
 from src.config import set_log_channel
 # pyrefly: ignore[missing-import]
 from src.mod_logging import log_moderation
-from src.config import add_warning
+from src.config import add_warning, get_warnings
+from src.config import reset_database
 
 
 no_permissions = "You do not have permission to do that right now."
+OWNER_ID = 944788662296670208
+
+#reset buttons
+class ResetView(discord.ui.View):
+    async def on_timeout(self):
+        self.clear_items()
 
 class Admin(commands.Cog):
     def __init__(self, bot):
@@ -110,6 +117,61 @@ class Admin(commands.Cog):
         await log_moderation(guild=interaction.guild, action="Warn", moderator=interaction.user, target=member, reason=reason)
 
         await interaction.response.send_message(f"Successfully warned {member.mention}.\n Reason: {reason}.\n Warning ID: {warning_id}", ephemeral=True)
+
+    #view warnings for specified user
+    @app_commands.command(name="warnings", description="View the warnings of a speceified user")
+    @app_commands.default_permissions(moderate_members=True)
+    @app_commands.checks.has_permissions(moderate_members=True)
+    async def warnings(self, interaction: discord.Interaction, member: discord.Member):
+        warnings = get_warnings(guild_id=interaction.guild_id, user_id=member.id)
+
+        if not warnings:
+            await interaction.response.send_message(f"{member.mention} has no warnings.", ephemeral=True)
+            return
+
+        embed = discord.Embed(title=f"Warnings for {member}", color=discord.Color.orange())
+        for warning_id, moderator_id, reason, timestamp in warnings:
+            embed.add_field(name=f"Warning #{warning_id}", value=f"**Reason:** {reason}\n**Moderator:** <@{moderator_id}>\n**Date:** {timestamp}", inline=False)
+        
+        await interaction.response.send_message(embed=embed, ephemeral=False)
+   
+    #COMPLETELY RESET THE BOT
+    @app_commands.command(name="reset", description="Completely reset Chibot's database")
+    async def reset(self, interaction: discord.Interaction):
+
+        if interaction.user.id != OWNER_ID:
+            await interaction.response.send_message("You aren't allowed to use this command.", ephemeral=True)
+            return
+
+        view = ResetView(timeout=30)
+
+        confirm_button = discord.ui.Button(label="Confirm Reset", style=discord.ButtonStyle.danger)
+
+        cancel_button = discord.ui.Button(label="Cancel", style=discord.ButtonStyle.secondary)
+
+        async def cancel_callback(interaction: discord.Interaction):
+            if interaction.user.id != OWNER_ID:
+                await interaction.response.send_message("You aren't authorised to do this.", ephemeral=True)
+                return
+
+            await interaction.response.edit_message(content="Reset cancelled.", view=None)
+
+        async def confirm_callback(interaction: discord.Interaction):
+            if interaction.user.id != OWNER_ID:
+                await interaction.response.send_message("You aren't authorised to do this.", ephemeral=True)
+                return
+
+            reset_database()
+
+            await interaction.response.edit_message(content="Chibot has been completely reset.", view=None)
+
+        confirm_button.callback = confirm_callback
+        cancel_button.callback = cancel_callback
+
+        view.add_item(confirm_button)
+        view.add_item(cancel_button)
+
+        await interaction.response.send_message("⚠️ **Are you absolutely sure?**\n This will permanently delete ALL server configurations and warning records across every server.", view=view, ephemeral=True)
 
     #handles missing permissions for the user
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
