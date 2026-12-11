@@ -11,7 +11,7 @@ from src.config import reset_database
 from src.config import remove_warning
 
 
-no_permissions = "You do not have permission to do that right now."
+no_permissions = "I do not have permission to do that right now."
 OWNER_ID = 944788662296670208
 
 #reset buttons
@@ -209,12 +209,41 @@ class Admin(commands.Cog):
             return
         try:
             await member.timeout(duration, reason=reason)
-            await log_moderation(guild=interaction.guild, action="Timeout", moderator=interaction.user, target=member, reason=reason)
+            await log_moderation(guild=interaction.guild, action=f"Timeout for {minutes} minute/s", moderator=interaction.user, target=member, reason=reason)
             await interaction.response.send_message(f"{interaction.user.mention} succesfully timed out {member.mention} for {minutes} minutes.\nReason: {reason}")
         except discord.Forbidden:
             await interaction.response.send_message(no_permissions, ephemeral=True)
 
+    #remove timeout for specified user
+    @app_commands.command(name="untimeout", description="Untimeout specified user")
+    @app_commands.default_permissions(moderate_members=True)
+    @app_commands.checks.has_permissions(moderate_members=True)
+    async def untimeout(self, interaction: discord.Interaction, member: discord.Member, reason: str = "No reason provided"):
+        try:
+            await member.timeout(None, reason=reason)
+            await log_moderation(guild=interaction.guild, action=f"Untimeout", moderator=interaction.user, target=member, reason=reason)
+            await interaction.response.send_message(f"{interaction.user.mention} succesfully untimedout out {member.mention}.\nReason: {reason}")
+        except discord.Forbidden:
+            await interaction.response.send_message(no_permissions, ephemeral=True)
     
+    #lock the current channel
+    @app_commands.command(name="lock", description="Lock the current channel")
+    @app_commands.default_permissions(manage_channels=True)
+    @app_commands.checks.has_permissions(manage_channels=True)
+    async def lock(self, interaction: discord.Interaction, channel: discord.TextChannel | None = None):
+        target_channel = channel or interaction.channel
+
+        overwrite = target_channel.overwrites_for(interaction.guild.default_role)
+        overwrite.send_messages = False
+
+        try:
+            await target_channel.set_permissions(interaction.guild.default_role, overwrite=overwrite)
+        
+        except discord.Forbidden:
+            await interaction.response.send_message(no_permissions, ephemeral=True)
+            return
+
+
     #handles missing permissions for the user
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         if isinstance(error, app_commands.MissingPermissions):
