@@ -85,13 +85,15 @@ def remove_warning(guild_id: int, warning_id: int):
         """
         DELETE FROM warnings
         WHERE guild_id = ? AND warning_id = ?
+        RETURNING user_id, reason
         """,
         (guild_id, warning_id)
     )
 
+    result = cursor.fetchone()
     connection.commit()
 
-    return cursor.rowcount > 0
+    return result if result else None
 
 #reset the database
 def reset_database():

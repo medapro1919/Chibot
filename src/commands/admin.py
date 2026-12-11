@@ -8,6 +8,7 @@ from src.config import set_log_channel
 from src.mod_logging import log_moderation
 from src.config import add_warning, get_warnings
 from src.config import reset_database
+from src.config import remove_warning
 
 
 no_permissions = "You do not have permission to do that right now."
@@ -36,7 +37,7 @@ class Admin(commands.Cog):
 
         set_log_channel(interaction.guild.id, channel.id)
 
-        await interaction.response.send_message(f"Successfully configured {channel.mention} as the admin log channel!", ephemeral=True)
+        await interaction.response.send_message(f"Successfully configured {channel.mention} as the admin log channel!", ephemeral=False)
 
     #delete x no of messages in the last x minutes for x user (all optional)
     @app_commands.command(name="purge", description="Delete all messages in the last x minutes or delete the last x messages")
@@ -64,7 +65,7 @@ class Admin(commands.Cog):
         try:
             deleted = await interaction.channel.purge(**purge_options)
             await log_moderation(guild=interaction.guild, action="Purge", moderator=interaction.user, target=member, reason="Bulk message deletion")
-            await interaction.followup.send(f"{interaction.user.mention} deleted {len(deleted)} messages.", ephemeral=True)
+            await interaction.followup.send(f"{interaction.user.mention} deleted {len(deleted)} messages.", ephemeral=False)
 
         except discord.Forbidden:
             await interaction.followup.send(no_permissions, ephemeral=True)
@@ -101,7 +102,7 @@ class Admin(commands.Cog):
         try:
             user = await interaction.guild.fetch_ban(discord.Object(id=int(user_id)))
             await interaction.guild.unban(user.user, reason=f"Unbanned by {interaction.user}")
-            await interaction.response.send_message(f"Successfully unbanned {user.user.mention}!", ephemeral=True)
+            await interaction.response.send_message(f"Successfully unbanned {user.user.mention}!", ephemeral=False)
             await log_moderation(guild=interaction.guild, action="Unban", moderator=interaction.user, target=user.user, reason=reason)
         except discord.NotFound:
             await interaction.response.send_message("That user isn't banned from this server.", ephemeral=True)
@@ -116,7 +117,7 @@ class Admin(commands.Cog):
         
         await log_moderation(guild=interaction.guild, action="Warn", moderator=interaction.user, target=member, reason=reason)
 
-        await interaction.response.send_message(f"Successfully warned {member.mention}.\n Reason: {reason}.\n Warning ID: {warning_id}", ephemeral=True)
+        await interaction.response.send_message(f"Successfully warned {member.mention}.\n Reason: {reason}.\n Warning ID: {warning_id}", ephemeral=False)
 
     #view warnings for specified user
     @app_commands.command(name="warnings", description="View the warnings of a speceified user")
@@ -173,6 +174,47 @@ class Admin(commands.Cog):
 
         await interaction.response.send_message("⚠️ **Are you absolutely sure?**\n This will permanently delete ALL server configurations and warning records across every server.", view=view, ephemeral=True)
 
+    #remove warn from specified user
+    @app_commands.command(name="unwarn", description="Unwarn specified user for reason")
+    @app_commands.default_permissions(moderate_members=True)
+    @app_commands.checks.has_permissions(moderate_members=True)
+    async def unwarn(self, interaction: discord.Interaction, warning_id: int):
+        result = remove_warning(guild_id=interaction.guild.id, warning_id=warning_id)
+
+        if result is None:
+            await interaction.response.send_message("That warning ID doesn't exist in this server.", ephemeral=True)
+            return
+
+        user_id, warning_reason = result
+
+        user = await interaction.client.fetch_user(user_id)
+
+        await log_moderation(guild=interaction.guild, action="Warning Removed", moderator=interaction.user, target=user, reason=f"Original warning: {warning_reason}\nWarning ID: {warning_id}")
+
+        await interaction.response.send_message(f"Successfully removed warning `{warning_id}` from {user.mention}.", ephemeral=False)
+
+    #timeout specified user for reason
+    @app_commands.command(name="timeout", description="Timeout specified user for reason")
+    @app_commands.default_permissions(moderate_members=True)
+    @app_commands.checks.has_permissions(moderate_members=True)
+    async def timeout(self, interaction: discord.Interaction, member: discord.Member,  minutes: int, reason: str = "No reason provided"):
+        duration = timedelta(minutes=minutes)
+
+        if minutes <= 0:
+            await interaction.response.send_message("Duration must be greater than 0 minutes.", ephemeral=True)
+            return
+
+        if minutes > 40320:
+            await interaction.response.send_message("Timeout cannot exceed 28 days.", ephemeral=True)
+            return
+        try:
+            await member.timeout(duration, reason=reason)
+            await log_moderation(guild=interaction.guild, action="Timeout", moderator=interaction.user, target=member, reason=reason)
+            await interaction.response.send_message(f"{interaction.user.mention} succesfully timed out {member.mention} for {minutes} minutes.\nReason: {reason}")
+        except discord.Forbidden:
+            await interaction.response.send_message(no_permissions, ephemeral=True)
+
+    
     #handles missing permissions for the user
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
         if isinstance(error, app_commands.MissingPermissions):
