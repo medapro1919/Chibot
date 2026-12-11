@@ -1,2 +1,104 @@
-##basic discord bot idk##
+# ChiBot
 
+A multi-purpose Discord bot built with Python and `discord.py`, focused on server moderation, administration and management.
+
+## Features
+
+### Moderation
+- `/kick` — Kick a member.
+- `/ban` — Ban a member.
+- `/unban` — Unban a user.
+- `/warn` — Issue a warning.
+- `/warnings` — View a member's warnings.
+- `/unwarn` — Remove a warning.
+- `/timeout` — Temporarily timeout a member.
+- `/untimeout` — Remove a member's timeout.
+- `/purge` — Bulk-delete messages.
+- `/lock` — Lock a channel.
+
+### Administration
+- `/setup` — Configure the server's moderation log channel.
+- `/reset` — Reset ChiBot's database (bot owner only).
+- `/help` — View available commands.
+
+### Logging
+- Automatic moderation logs.
+- Records moderators, affected users, reasons and timestamps.
+- Configurable logging channel for each server.
+
+## Technology
+
+- **Python** — Main programming language.
+- **discord.py** — Discord API integration.
+- **SQLite** — Persistent data storage.
+- **python-dotenv** — Environment variable management.
+
+## Project Structure
+
+```text
+ChiBot/
+├── src/
+│   ├── commands/
+│   │   ├── admin.py
+│   │   └── general.py
+│   ├── config.py
+│   ├── mod_logging.py
+│   └── main.py
+├── .env
+├── .gitignore
+├── chibot.db
+├── requirements.txt
+└── README.md
+```
+
+## Setup
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/medapro1919/Chibot.git
+   cd Chibot
+   ```
+
+2. Create and activate a virtual environment:
+
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Create a `.env` file in the project root:
+
+   ```env
+   BOT_TOKEN=your_discord_bot_token
+   ```
+
+5. Start the bot:
+
+   ```bash
+   python -m src.main
+   ```
+
+## Database
+
+ChiBot uses SQLite to store persistent server data, including:
+
+- Server configuration.
+- Moderation log channel settings.
+- Member warnings.
+
+Each server's data is associated with its Discord server ID.
+
+## Development
+
+ChiBot is an actively developed project. New features, improvements and additional server management tools are planned.
+
+## Author
+
+Developed by [medapro1919](https://github.com/medapro1919).
