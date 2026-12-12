@@ -65,7 +65,7 @@ class Admin(commands.Cog):
         try:
             deleted = await interaction.channel.purge(**purge_options)
             await log_moderation(guild=interaction.guild, action="Purge", moderator=interaction.user, target=member, reason="Bulk message deletion")
-            await interaction.followup.send(f"{interaction.user.mention} deleted {len(deleted)} messages.", ephemeral=False)
+            await interaction.followup.send(f"{interaction.user.mention} deleted {len(deleted)} messages.")
 
         except discord.Forbidden:
             await interaction.followup.send(no_permissions, ephemeral=True)
@@ -226,7 +226,7 @@ class Admin(commands.Cog):
         except discord.Forbidden:
             await interaction.response.send_message(no_permissions, ephemeral=True)
     
-    #lock the current channel
+    #lock specified channel
     @app_commands.command(name="lock", description="Lock the current channel")
     @app_commands.default_permissions(manage_channels=True)
     @app_commands.checks.has_permissions(manage_channels=True)
@@ -243,6 +243,28 @@ class Admin(commands.Cog):
             await interaction.response.send_message(no_permissions, ephemeral=True)
             return
 
+        await interaction.response.send_message(f"Successfully locked {target_channel.mention}", ephemeral=True)
+        await log_moderation(guild=interaction.guild, action="Channel Locked", moderator=interaction.user, target=None, reason=f"Channel: {target_channel.mention} (`{target_channel.id}`)")
+
+    #unlock specified channel
+    @app_commands.command(name="unlock", description="Unlock the current channel")
+    @app_commands.default_permissions(manage_channels=True)
+    @app_commands.checks.has_permissions(manage_channels=True)
+    async def unlock(self, interaction: discord.Interaction, channel: discord.TextChannel | None = None):
+        target_channel = channel or interaction.channel
+
+        overwrite = target_channel.overwrites_for(interaction.guild.default_role)
+        overwrite.send_messages = True
+
+        try:
+            await target_channel.set_permissions(interaction.guild.default_role, overwrite=overwrite)
+
+        except discord.Forbidden:
+            await interaction.response.send_message(no_permissions, ephemeral=True)
+            return
+
+        await interaction.response.send_message(f"Successfully unlocked {target_channel.mention}", ephemeral=True)
+        await log_moderation(guild=interaction.guild, action="Channel Unlocked", moderator=interaction.user, target=None, reason=f"Channel: {target_channel.mention} (`{target_channel.id}`)")
 
     #handles missing permissions for the user
     async def cog_app_command_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError):
