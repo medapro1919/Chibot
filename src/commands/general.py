@@ -30,7 +30,7 @@ class General(commands.Cog):
         key=lambda command: command.name
 )
 
-        embed = discord.Embed(title="Chibot Commands", description="Here are all available commands:", color=discord.Color.blurple())
+        embed = discord.Embed(title="Ansuz Commands", description="Here are all available commands:", color=discord.Color.blurple())
         print("Owner ID:", interaction.guild.owner_id)
         print("User ID:", interaction.user.id)
         print("Is owner:", interaction.user.id == interaction.guild.owner_id)

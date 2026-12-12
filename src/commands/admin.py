@@ -2,14 +2,8 @@ import discord
 from discord import app_commands
 from discord.ext import commands
 from datetime import datetime, timedelta, timezone
-# pyrefly: ignore[missing-import]
-from src.config import set_log_channel
-# pyrefly: ignore[missing-import]
+from src.config import set_log_channel, add_warning, get_warnings, reset_database, remove_warning
 from src.mod_logging import log_moderation
-from src.config import add_warning, get_warnings
-from src.config import reset_database
-from src.config import remove_warning
-
 
 no_permissions = "I do not have permission to do that right now."
 OWNER_ID = 944788662296670208
@@ -24,7 +18,7 @@ class Admin(commands.Cog):
         self.bot = bot
     
     #choose the channel for logging
-    @app_commands.command(name="setup", description="Configure Chibot for this server")
+    @app_commands.command(name="setup", description="Configure Ansuz for this server")
     @app_commands.default_permissions(administrator=True)
     @app_commands.checks.has_permissions(administrator=True)
     async def setup(self, interaction: discord.Interaction, channel: discord.TextChannel):
@@ -137,7 +131,7 @@ class Admin(commands.Cog):
         await interaction.response.send_message(embed=embed, ephemeral=False)
    
     #COMPLETELY RESET THE BOT
-    @app_commands.command(name="reset", description="Completely reset Chibot's database")
+    @app_commands.command(name="reset", description="Completely reset Ansuz's database")
     async def reset(self, interaction: discord.Interaction):
 
         if interaction.user.id != OWNER_ID:
@@ -164,7 +158,7 @@ class Admin(commands.Cog):
 
             reset_database()
 
-            await interaction.response.edit_message(content="Chibot has been completely reset.", view=None)
+            await interaction.response.edit_message(content="Ansuz has been completely reset.", view=None)
 
         confirm_button.callback = confirm_callback
         cancel_button.callback = cancel_callback

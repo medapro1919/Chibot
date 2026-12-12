@@ -30,7 +30,7 @@ async def log_moderation(guild: discord.Guild, action: str, moderator: discord.M
     try:
         await channel.send(embed=embed, allowed_mentions=discord.AllowedMentions.none())
     except discord.Forbidden:
-        logger.warning("Chibot doesn't have permission to send moderation logs.")
+        logger.warning("Ansuz doesn't have permission to send moderation logs.")
     except discord.HTTPException as error:
         logger.error("Failed to send moderation log: %s", error)
 

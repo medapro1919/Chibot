@@ -15,7 +15,7 @@ intents.members = True
 
 
 # Bot setup
-class Chibot(commands.Bot):
+class Ansuz(commands.Bot):
     def __init__(self):
         super().__init__(command_prefix="!", intents=intents)
 
@@ -25,7 +25,7 @@ class Chibot(commands.Bot):
 
         await self.tree.sync()
 
-bot = Chibot()
+bot = Ansuz()
 #prompt owner to run /setup command
 @bot.event
 async def on_guild_join(guild: discord.Guild):
@@ -34,7 +34,7 @@ async def on_guild_join(guild: discord.Guild):
     if owner:
         try:
             await owner.send(
-                f"Thanks for adding Chibot to **{guild.name}**!\n\n"
+                f"Thanks for adding Ansuz to **{guild.name}**!\n\n"
                 "To get started, run `/setup` in your server "
                 "to configure your admin log channel."
             )
@@ -44,7 +44,7 @@ async def on_guild_join(guild: discord.Guild):
 # Events
 @bot.event
 async def on_ready():
-    print(f"Chibot is online as {bot.user}!")
+    print(f"Ansuz is online as {bot.user}!")
 
 
 # Run bot

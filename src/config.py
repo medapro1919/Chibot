@@ -1,7 +1,7 @@
 import sqlite3
 from datetime import datetime, timezone
 
-connection = sqlite3.connect("chibot.db")
+connection = sqlite3.connect("ansuz.db")
 cursor = connection.cursor()
 
 cursor.execute("""
