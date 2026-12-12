@@ -1,4 +1,4 @@
-# ChiBot
+# Ansuz
 
 A multi-purpose Discord bot built with Python and `discord.py`, focused on server moderation, administration and management.
 
@@ -18,7 +18,7 @@ A multi-purpose Discord bot built with Python and `discord.py`, focused on serve
 
 ### Administration
 - `/setup` — Configure the server's moderation log channel.
-- `/reset` — Reset ChiBot's database (bot owner only).
+- `/reset` — Reset Ansuz's database (bot owner only).
 - `/help` — View available commands.
 
 ### Logging
@@ -36,7 +36,7 @@ A multi-purpose Discord bot built with Python and `discord.py`, focused on serve
 ## Project Structure
 
 ```text
-ChiBot/
+Ansuz/
 ├── src/
 │   ├── commands/
 │   │   ├── admin.py
@@ -46,7 +46,7 @@ ChiBot/
 │   └── main.py
 ├── .env
 ├── .gitignore
-├── chibot.db
+├── Ansuz.db
 ├── requirements.txt
 └── README.md
 ```
@@ -56,8 +56,8 @@ ChiBot/
 1. Clone the repository:
 
    ```bash
-   git clone https://github.com/medapro1919/Chibot.git
-   cd Chibot
+   git clone https://github.com/medapro1919/Ansuz.git
+   cd Ansuz
    ```
 
 2. Create and activate a virtual environment:
@@ -87,7 +87,7 @@ ChiBot/
 
 ## Database
 
-ChiBot uses SQLite to store persistent server data, including:
+Ansuz uses SQLite to store persistent server data, including:
 
 - Server configuration.
 - Moderation log channel settings.
@@ -97,7 +97,7 @@ Each server's data is associated with its Discord server ID.
 
 ## Development
 
-ChiBot is an actively developed project. New features, improvements and additional server management tools are planned.
+Ansuz is an actively developed project. New features, improvements and additional server management tools are planned.
 
 ## Author
 
